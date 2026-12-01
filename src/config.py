@@ -11,6 +11,7 @@ with open(CATALOG_PATH, "r", encoding="utf-8") as file:
 config = catalog["config"]
 materials = config["materials"]
 recommender = config["recommender"]
+verifier = config["verifier"]
 
 MAX_GROUP_SIZE = materials["max_group_size"]
 ROUNDING_PRECISION = materials["rounding_precision"]
@@ -18,3 +19,7 @@ NAME_CORRECTIONS = materials["name_corrections"]
 AGE_WEIGHT = recommender["age_weight"]
 DURATION_WEIGHT = recommender["duration_weight"]
 TOOLS_WEIGHT = recommender["tools_weight"]
+WORD_ALIASES = verifier["word_aliases"]
+STOP_WORDS = set(verifier["stop_words"])
+DOMAIN_KEYWORDS = set(verifier["domain_keywords"])
+MIN_RELEVANCE = recommender["min_relevance"]
