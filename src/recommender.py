@@ -32,9 +32,12 @@ def normalize_age(age: int | str) -> tuple[int, int]:
                 .replace("года", "")
                 .replace("–", "-")
                 .replace("—", "-")
+                .strip()
             )
-
-            min_age, max_age = map(int, normalized_age.split("-"))
+            if not "-" in normalized_age:
+                min_age, max_age = int(normalized_age), int(normalized_age)
+            else:
+                min_age, max_age = map(int, normalized_age.split("-"))
         except ValueError:
             raise ValueError(
                 "Неверный формат возраста. Используйте целое число или строку в формате 'min-max'."
