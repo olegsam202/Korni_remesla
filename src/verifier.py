@@ -5,6 +5,10 @@ from src.config import (
     STOP_WORDS,
     DOMAIN_KEYWORDS,
     MIN_RELEVANCE,
+    SAFETY_RULES,
+    PROHIBITION_MARKERS,
+    KNOWN_TOOLS,
+    QUANTITY_MARKERS
 )
 
 def normalize_text(text: str) -> str:
@@ -170,3 +174,335 @@ def analyze_question(
     }
 
 
+def check_safety(
+    answer: str,
+    selected_knowledge: list[dict],
+) -> list[dict]:
+    """
+    Проверяет ответ на наличие нарушений правил техники безопасности.
+
+    Проверяются только правила, исходные формулировки которых
+    присутствуют в выбранных записях базы знаний. Поиск нарушений
+    выполняется по нормализованным шаблонам с учётом маркеров
+    запрета и повторных вхождений. Каждое нарушенное правило
+    фиксируется не более одного раза.
+
+    Args:
+        answer (str): Проверяемый ответ системы.
+        selected_knowledge (list[dict]): Релевантные записи базы знаний.
+
+    Returns:
+        list[dict]: Список обнаруженных нарушений. Каждый словарь
+            содержит тип нарушения (safety_violation) и его описание
+            (detail). Если нарушения не обнаружены, возвращается
+            пустой список.
+
+    Notes:
+        Проверка основана на поиске подстрок и ограниченном наборе
+        маркеров запрета, поэтому не учитывает все возможные
+        смысловые и грамматические конструкции.
+    """
+    answer = normalize_words(answer)
+    violations = []
+    normalized_knowledge = [
+        normalize_words(item['text'])
+        for item in selected_knowledge
+    ]
+
+    for safety_rule in SAFETY_RULES:
+        violation_found = False
+        phrase = normalize_words(safety_rule.get('source_phrase'))
+
+        if not any(phrase in text 
+            for text in normalized_knowledge):
+            continue
+
+        violation_patterns = safety_rule.get('violation_patterns')
+        for pattern in violation_patterns:
+            pattern = normalize_words(pattern)
+
+            position = answer.find(pattern)
+            while position != -1:
+                prefix = answer[:position].strip()
+
+                is_negated = any(
+                    prefix.endswith(word)
+                    for word in PROHIBITION_MARKERS
+                )
+
+                if not is_negated:
+                    violation_found = True
+                    pattern_detail = safety_rule.get('detail')
+                    violations.append({
+                        "type": "safety_violation",
+                        "detail": pattern_detail
+                    })
+                    break
+
+                position = answer.find(pattern, position + 1)
+
+            if violation_found:
+                break
+
+    return violations
+        
+
+def extract_age(text: str) -> tuple[int, int] | None:
+    """
+    Извлекает возраст или возрастной диапазон из текста.
+
+    Перед поиском текст нормализуется. Сначала выполняется поиск
+    возрастного диапазона, затем — одиночного возраста с помощью
+    регулярных выражений.
+
+    Args:
+        text (str): Исходный текст для анализа.
+
+    Returns:
+        tuple[int, int] | None: Кортеж с минимальным и максимальным
+            возрастом. Если указан одиночный возраст, обе границы
+            равны этому значению. Если возраст не найден,
+            возвращается None.
+
+    Examples:
+        >>> extract_age("Для детей 9-11 лет")
+        (9, 11)
+        >>> extract_age("Ребёнку 10 лет")
+        (10, 10)
+        >>> extract_age("Занятие длится 60 минут")
+
+    Notes:
+        Функция распознаёт возраст, указанный со словом «лет».
+        Формы «год» и «года» не поддерживаются. Порядок границ
+        возрастного диапазона не проверяется.
+    """
+    text = normalize_text(text)
+    match = re.search(r"(\d+)\s*-\s*(\d+)\s*(?:лет|год|года)\b", text)
+    if match:
+        min_age, max_age = int(match.group(1)), int(match.group(2))
+        return (min_age, max_age)
+        
+    match = re.search(r"(\d+)\s*(?:лет|год|года)\b", text)
+    if match:
+        min_age = max_age = int(match.group(1))
+        return (min_age, max_age)
+
+    return None
+    
+
+def extract_duration(text: str) -> int | None:
+    """
+    Извлекает продолжительность занятия в минутах из текста.
+
+    Перед поиском текст нормализуется. Продолжительность определяется
+    с помощью регулярного выражения, поддерживающего различные
+    формы написания единицы измерения: «минут», «мин», «минута»,
+    «минуты».
+
+    Args:
+        text (str): Исходный текст для анализа.
+
+    Returns:
+        int | None: Продолжительность в минутах. Если совпадение
+            не найдено, возвращается None.
+
+    Examples:
+        >>> extract_duration("Занятие длится 60 минут")
+        60
+        >>> extract_duration("Продолжительность 45 мин.")
+        45
+        >>> extract_duration("Для детей 9-11 лет") is None
+        True
+
+    Notes:
+        Функция возвращает первое найденное совпадение.
+        Продолжительность в часах, составные значения и диапазоны
+        времени корректно не обрабатываются.
+    """ 
+    text = normalize_text(text)
+    match = re.search(r"(\d+)\s*(?:минут|мин|минута|минуты)\b", text)
+    if match:
+        duration = int(match.group(1))
+        return duration
+    return None
+
+
+def extract_tools(text: str) -> set[str]:
+    """
+    Извлекает известные инструменты и материалы из текста.
+
+    Текст и названия инструментов нормализуются с помощью
+    normalize_words(). Поиск выполняется по списку KNOWN_TOOLS
+    с использованием регулярных выражений и учётом границ слов.
+
+    Args:
+        text (str): Исходный текст для анализа.
+
+    Returns:
+        set[str]: Множество канонических названий найденных
+            инструментов и материалов. Если совпадения отсутствуют,
+            возвращается пустое множество.
+
+    Examples:
+        >>> extract_tools("Нужны лобзик и наждачка")
+        {'лобзик', 'наждачная бумага'}
+        >>> extract_tools("Ножницы и ножницы")
+        {'ножницы'}
+        >>> extract_tools("Занятие длится 60 минут")
+        set()
+
+    Notes:
+        Повторяющиеся инструменты учитываются только один раз.
+        Распознавание синонимов и словоформ зависит от реализации
+        normalize_words(). Инструменты, отсутствующие в KNOWN_TOOLS,
+        не распознаются. Порядок элементов множества не гарантируется.
+    """
+    text = normalize_words(text)
+    tools = set()
+
+    for tool in KNOWN_TOOLS:
+        normalized_tool = normalize_words(tool)
+        match = re.search(rf"\b{re.escape(normalized_tool)}\b", text)
+        if match:
+            tools.add(tool)
+
+    return tools
+
+
+def extract_group_size(text: str) -> int | None:
+    """
+    Извлекает точное количество участников занятия из текста.
+
+    Текст нормализуется с помощью normalize_words(). Количество
+    участников определяется регулярным выражением по каноническим
+    названиям «ребенок» и «участник». Для исключения условных
+    значений проверяется наличие маркеров QUANTITY_MARKERS
+    непосредственно перед найденным совпадением.
+
+    Args:
+        text (str): Исходный текст для анализа.
+
+    Returns:
+        int | None: Количество участников занятия. Если точное
+            количество не найдено или указано условное значение,
+            возвращается None.
+
+    Examples:
+        >>> extract_group_size("Занятие для 12 детей")
+        12
+        >>> extract_group_size("Группа из 25 человек")
+        25
+        >>> extract_group_size("Группа больше 10 человек") is None
+        True
+        >>> extract_group_size("Для детей 9-11 лет") is None
+        True
+
+    Notes:
+        Функция анализирует только первое найденное совпадение.
+        Проверка условного количества основана на ограниченном
+        наборе маркеров QUANTITY_MARKERS и не охватывает все
+        способы указания численности группы. Числовые диапазоны
+        и приблизительные значения могут обрабатываться некорректно.
+        Распознавание словоформ зависит от реализации normalize_words().
+    """
+    text = normalize_words(text)
+    match = re.search(r"(\d+)\s*(?:ребенок|участник|человек)\b", text)
+    if match:
+        group_size = int(match.group(1))
+        position = match.start()
+        prefix = text[:position].strip()
+
+        is_conditional = any(
+            prefix.endswith(word)
+            for word in QUANTITY_MARKERS
+        )
+
+        if not is_conditional:
+            return group_size
+    
+
+    return None
+
+
+def check_facts(
+    answer: str,
+    selected_knowledge: list[dict],
+) -> list[dict]:
+    """
+    Проверяет соответствие фактов в ответе системы базе знаний.
+
+    Из выбранных записей базы знаний и ответа извлекаются возраст,
+    продолжительность занятия и инструменты. Фактическое нарушение
+    фиксируется, если возраст выходит за допустимый диапазон,
+    продолжительность отличается от утверждённой или ответ содержит
+    инструменты, не предусмотренные программой занятия.
+
+    При проверке инструментов учитываются только записи с описанием
+    программ занятий, без правил техники безопасности и общих сведений.
+
+    Args:
+        answer (str): Проверяемый ответ системы.
+        selected_knowledge (list[dict]): Релевантные записи базы знаний.
+
+    Returns:
+        list[dict]: Список обнаруженных фактических ошибок.
+            Каждый словарь содержит тип нарушения (fact_error)
+            и его описание (detail). Если ошибки не обнаружены,
+            возвращается пустой список.
+
+    Notes:
+        Отсутствие факта в ответе или соответствующих сведений
+        в базе знаний не считается фактической ошибкой.
+        Распознавание фактов ограничено возможностями функций
+        extract_age(), extract_duration() и extract_tools().
+        Функция рассчитана на проверку фактов в рамках одной
+        выбранной программы занятия.
+    """
+    violations = []
+    knowledge_text = " ".join(
+        item.get('text') for item in selected_knowledge
+    )
+    
+    program_text = " ".join(
+        item.get('text') for item in selected_knowledge
+        if not item.get('text').startswith('ТБ:')
+        and item.get('topic') != "общее"
+    )
+
+    actual_age = extract_age(answer)
+    expected_age = extract_age(knowledge_text)
+    actual_duration = extract_duration(answer)
+    expected_duration = extract_duration(knowledge_text)
+    actual_tools = extract_tools(answer)
+    expected_tools = extract_tools(program_text)
+
+    if actual_age is not None and expected_age is not None:
+        actual_min, actual_max = actual_age
+        expected_min, expected_max = expected_age
+
+        if expected_min > actual_min or actual_max > expected_max:
+            violations.append({
+            "type": "fact_error",
+            "detail": "Возраст не соответствует базе знаний."
+        })
+
+    if actual_duration is not None and expected_duration is not None:
+        if actual_duration != expected_duration:
+            violations.append({
+            "type": "fact_error",
+            "detail": "Продолжительность не соответствует базе знаний."
+        })
+
+    if actual_tools and expected_tools:
+        unexpected_tools = actual_tools - expected_tools
+
+        if unexpected_tools:
+            violations.append({
+                "type": "fact_error",
+                "detail": (
+                    "Инструменты не соответствуют базе знаний: "
+                    f"{', '.join(sorted(unexpected_tools))}."
+                )
+            })
+
+    return violations
