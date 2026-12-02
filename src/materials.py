@@ -26,7 +26,7 @@ def calculate_materials(program: dict, participants_count: int) -> dict:
         ValueError: если число участников меньше или равно нулю.
     """
     if participants_count <= 0:
-        raise ValueError("Participants count must be greater than zero")
+        raise ValueError("Число участников должно быть больше 0")
 
     materials_calc = program.get("materials_calc")
     items = []
