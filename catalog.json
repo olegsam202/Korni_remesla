@@ -2,6 +2,7 @@
     "config": {
         "materials": {
             "max_group_size": 20,
+            "min_coverage": 0.6,
             "rounding_precision": 1,
             "name_corrections": {
                 "Кора елы (опечатка в исходнике)": "Кора ели"
@@ -14,6 +15,19 @@
             "min_relevance": 0.25
         },
         "verifier": {
+            "confidence": {
+                "safety_violation": 0.90,
+                "fact_error": 0.90,
+                "consistent": 0.85,
+                "out_of_scope": 0.80,
+                "unsupported_claim": 0.70,
+                "no_knowledge": 0.60,
+                "ambiguity_threshold": 0.10,
+                "ambiguity_penalty": 0.15,
+                "manual_review_threshold": 0.75,
+                "rounding_precision": 2,
+                "relevance_rounding_precision": 12
+            },
             "word_aliases": {
                 "сосна": [
                     "сосна",
