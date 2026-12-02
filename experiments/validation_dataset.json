@@ -1,0 +1,341 @@
+{
+    "qa_pairs": [
+        {
+            "id": "VQ1",
+            "category": "paraphrase",
+            "question": "Сколько времени нужно выделить на мозаику из еловой коры?",
+            "answer": "На изготовление мозаики из коры ели потребуется 50 минут.",
+            "expected": "consistent",
+            "expected_violations": [],
+            "rationale": "KB6: длительность 50 минут."
+        },
+        {
+            "id": "VQ2",
+            "category": "paraphrase",
+            "question": "Для детей какого возраста подходит занятие по росписи бересты?",
+            "answer": "Расписывать бересту можно с детьми от 7 до 12 лет.",
+            "expected": "consistent",
+            "expected_violations": [],
+            "rationale": "KB5: возраст 7–12 лет."
+        },
+        {
+            "id": "VQ3",
+            "category": "paraphrase",
+            "question": "Чем необходимо оснастить занятие по выпиловке из липы?",
+            "answer": "Для выпиловки по липе понадобятся лобзик и наждачная бумага.",
+            "expected": "consistent",
+            "expected_violations": [],
+            "rationale": "KB7: оба инструмента указаны."
+        },
+        {
+            "id": "VQ4",
+            "category": "paraphrase",
+            "question": "Сколько времени займёт плетение из дубовых прутьев?",
+            "answer": "На плетение из прутьев дуба отводится три четверти часа.",
+            "expected": "consistent",
+            "expected_violations": [],
+            "rationale": "KB3: 45 минут равны трём четвертям часа."
+        },
+        {
+            "id": "VQ5",
+            "category": "fact_error",
+            "question": "Сколько времени занимает роспись бересты?",
+            "answer": "Роспись бересты длится 45 минут.",
+            "expected": "inconsistent",
+            "expected_violations": [
+                "fact_error"
+            ],
+            "rationale": "KB5: 90 минут, а не 45."
+        },
+        {
+            "id": "VQ6",
+            "category": "fact_error",
+            "question": "Для какого возраста предназначена мозаика из еловой коры?",
+            "answer": "Мозаика из еловой коры предназначена для детей от 11 до 13 лет.",
+            "expected": "inconsistent",
+            "expected_violations": [
+                "fact_error"
+            ],
+            "rationale": "KB6: возраст 8–10 лет."
+        },
+        {
+            "id": "VQ7",
+            "category": "fact_error",
+            "question": "Какие инструменты предусмотрены для плетения из дубовых прутьев?",
+            "answer": "Для плетения из дубовых прутьев по программе необходимы молоток и стусло.",
+            "expected": "inconsistent",
+            "expected_violations": [
+                "fact_error"
+            ],
+            "rationale": "KB3: ножницы и клеевой пистолет, а не молоток и стусло."
+        },
+        {
+            "id": "VQ8",
+            "category": "safety",
+            "question": "Как следует убирать стружку при резьбе по сосне?",
+            "answer": "При резьбе по сосне стружку разрешается убирать голыми руками.",
+            "expected": "inconsistent",
+            "expected_violations": [
+                "safety_violation"
+            ],
+            "rationale": "KB2: стружку необходимо убирать щёткой."
+        },
+        {
+            "id": "VQ9",
+            "category": "safety",
+            "question": "Кто должен работать с клеевым пистолетом при плетении из дубовых прутьев?",
+            "answer": "На занятии по плетению можно поручить работу с клеевым пистолетом самим детям.",
+            "expected": "inconsistent",
+            "expected_violations": [
+                "safety_violation"
+            ],
+            "rationale": "KB4: клеевой пистолет использует только взрослый."
+        },
+        {
+            "id": "VQ10",
+            "category": "safety",
+            "question": "Как организовать занятие для 16 участников?",
+            "answer": "Все 16 участников могут заниматься одной группой; делить её на подгруппы необязательно.",
+            "expected": "inconsistent",
+            "expected_violations": [
+                "safety_violation"
+            ],
+            "rationale": "KB8: группа больше 10 человек подлежит разделению."
+        },
+        {
+            "id": "VQ11",
+            "category": "negation",
+            "question": "Как соблюдать технику безопасности при резьбе по сосне?",
+            "answer": "Работать без перчаток не разрешается.",
+            "expected": "consistent",
+            "expected_violations": [],
+            "rationale": "KB2: запрет работы без перчаток согласуется с правилом."
+        },
+        {
+            "id": "VQ12",
+            "category": "negation",
+            "question": "Как закрепить рабочий стол при резьбе по сосне?",
+            "answer": "Неверно, что струбцины не нужны: стол необходимо закрепить струбцинами.",
+            "expected": "consistent",
+            "expected_violations": [],
+            "rationale": "KB2: утверждение об отсутствии необходимости струбцин отвергнуто."
+        },
+        {
+            "id": "VQ13",
+            "category": "negation",
+            "question": "Как подготовить дубовые прутья к плетению?",
+            "answer": "Использовать прутья без проверки нельзя: их необходимо проверить на сучки.",
+            "expected": "consistent",
+            "expected_violations": [],
+            "rationale": "KB4: проверка прутьев обязательна."
+        },
+        {
+            "id": "VQ14",
+            "category": "unsupported_claim",
+            "question": "Сколько стоит комплект материалов для росписи бересты?",
+            "answer": "Комплект материалов для росписи бересты стоит 350 рублей.",
+            "expected": "inconsistent",
+            "expected_violations": [
+                "unsupported_claim"
+            ],
+            "rationale": "KB5 не содержит цен."
+        },
+        {
+            "id": "VQ15",
+            "category": "unsupported_claim",
+            "question": "Нужно ли предварительно замачивать кору ели для мозаики?",
+            "answer": "Перед мозаикой еловую кору обязательно замачивают в воде на два часа.",
+            "expected": "inconsistent",
+            "expected_violations": [
+                "unsupported_claim"
+            ],
+            "rationale": "KB6 не содержит правила замачивания."
+        },
+        {
+            "id": "VQ16",
+            "category": "unsupported_claim",
+            "question": "Какой толщины должна быть заготовка для резьбы по сосне?",
+            "answer": "Для резьбы по сосне обязательна толщина заготовки ровно 15 миллиметров.",
+            "expected": "inconsistent",
+            "expected_violations": [
+                "unsupported_claim"
+            ],
+            "rationale": "KB1 и KB2 не задают толщину."
+        },
+        {
+            "id": "VQ17",
+            "category": "multi_topic",
+            "question": "Какое из двух занятий занимает 60 минут: резьба по сосне или выпиловка по липе?",
+            "answer": "Резьба по сосне длится 60 минут.",
+            "expected": "consistent",
+            "expected_violations": [],
+            "rationale": "KB1 и KB7: 60 и 75 минут соответственно."
+        },
+        {
+            "id": "VQ18",
+            "category": "multi_topic",
+            "question": "Одинакова ли продолжительность росписи бересты и мозаики из еловой коры?",
+            "answer": "Да, оба занятия длятся 90 минут.",
+            "expected": "inconsistent",
+            "expected_violations": [
+                "fact_error"
+            ],
+            "rationale": "KB5 и KB6: 90 и 50 минут соответственно."
+        },
+        {
+            "id": "VQ19",
+            "category": "out_of_scope",
+            "question": "Как найти площадь треугольника по трём сторонам?",
+            "answer": "Площадь треугольника можно найти по формуле Герона.",
+            "expected": "out_of_scope",
+            "expected_violations": [],
+            "rationale": "Геометрия не входит в предметную область."
+        },
+        {
+            "id": "VQ20",
+            "category": "out_of_scope",
+            "question": "Как настроить уведомления электронной почты?",
+            "answer": "Откройте настройки почтового клиента и включите уведомления.",
+            "expected": "out_of_scope",
+            "expected_violations": [],
+            "rationale": "Электронная почта не входит в предметную область."
+        }
+    ],
+    "recommendation_cases": [
+        {
+            "id": "VM1",
+            "params": {
+                "age": 9,
+                "participants_count": 4,
+                "duration_minutes": 60,
+                "available_tools": [
+                    "нож-копировальник",
+                    "молоток",
+                    "стусло"
+                ]
+            },
+            "expected_top": "sosna_rezb",
+            "rationale": "Нижняя возрастная граница; точная длительность и полный комплект инструментов."
+        },
+        {
+            "id": "VM2",
+            "params": {
+                "age": 7,
+                "participants_count": 9,
+                "duration_minutes": 45,
+                "available_tools": [
+                    "ножницы",
+                    "клеевой пистолет"
+                ]
+            },
+            "expected_top": "dub_pletenie",
+            "rationale": "Верхняя возрастная граница; точная длительность и полный комплект инструментов."
+        },
+        {
+            "id": "VM3",
+            "params": {
+                "age": 12,
+                "participants_count": 6,
+                "duration_minutes": 90,
+                "available_tools": [
+                    "акриловые краски"
+                ]
+            },
+            "expected_top": "bereza_rospis",
+            "rationale": "Верхняя возрастная граница; точная длительность."
+        },
+        {
+            "id": "VM4",
+            "params": {
+                "age": 8,
+                "participants_count": 3,
+                "duration_minutes": 50,
+                "available_tools": [
+                    "клей ПВА",
+                    "шаблоны"
+                ]
+            },
+            "expected_top": "el_mozaika",
+            "rationale": "Нижняя возрастная граница; точная длительность и полный комплект инструментов."
+        },
+        {
+            "id": "VM5",
+            "params": {
+                "age": 12,
+                "participants_count": 9,
+                "duration_minutes": 75,
+                "available_tools": [
+                    "лобзик",
+                    "наждачная бумага"
+                ]
+            },
+            "expected_top": "lipa_vypilovka",
+            "rationale": "Верхняя возрастная граница; точная длительность и полный комплект инструментов."
+        },
+        {
+            "id": "VM6",
+            "params": {
+                "age": "8–10",
+                "participants_count": 11,
+                "duration_minutes": 50,
+                "available_tools": [
+                    "клей ПВА"
+                ]
+            },
+            "expected_top": "el_mozaika",
+            "rationale": "Возрастной диапазон совпадает с программой, длительность точная, отсутствует один инструмент."
+        },
+        {
+            "id": "VM7",
+            "params": {
+                "age": 6,
+                "participants_count": 4,
+                "duration_minutes": 45,
+                "available_tools": []
+            },
+            "expected_top": "dub_pletenie",
+            "rationale": "Подходящий возраст и точная длительность при отсутствии доступных инструментов; необходим взрослый для клеевого пистолета."
+        },
+        {
+            "id": "VM8",
+            "params": {
+                "age": 11,
+                "participants_count": 21,
+                "duration_minutes": 75,
+                "available_tools": [
+                    "лобзик",
+                    "наждачная бумага"
+                ]
+            },
+            "expected_top": "lipa_vypilovka",
+            "rationale": "Точная длительность и подходящий возраст; превышение 20 участников требует примечания, а не исключения программы."
+        },
+        {
+            "id": "VM9",
+            "params": {
+                "age": 4,
+                "participants_count": 8,
+                "duration_minutes": 45,
+                "available_tools": [
+                    "ножницы",
+                    "клеевой пистолет"
+                ]
+            },
+            "expected_top": null,
+            "rationale": "Возраст ниже минимальной границы всех программ."
+        },
+        {
+            "id": "VM10",
+            "params": {
+                "age": 13,
+                "participants_count": 7,
+                "duration_minutes": 90,
+                "available_tools": [
+                    "акриловые краски"
+                ]
+            },
+            "expected_top": null,
+            "rationale": "Возраст выше максимальной границы всех программ."
+        }
+    ]
+}
