@@ -58,7 +58,9 @@ def test_calculate_materials_rounding() -> None:
 
 
 @pytest.mark.parametrize("participants_count", [0, -1, -5, -100])
-def test_calculate_materials_invalid_participants(participants_count: int) -> None:
+def test_calculate_materials_invalid_participants(
+    participants_count: int
+) -> None:
     program = {
         'id': 'test_program',
         'materials_calc': [
@@ -70,16 +72,23 @@ def test_calculate_materials_invalid_participants(participants_count: int) -> No
         calculate_materials(program, participants_count)
 
 
-@pytest.mark.parametrize("program",
-                        [{'id': 'test_program'},
-                        {'id': 'test_program', 'materials_calc': []},
-                        {'id': 'test_program', 'materials_calc': None}])
+@pytest.mark.parametrize(
+    "program",
+    [
+        {'id': 'test_program'},
+        {'id': 'test_program', 'materials_calc': []},
+        {'id': 'test_program', 'materials_calc': None}
+    ]
+)
 def test_calculate_materials_missing_data(program: dict) -> None:
     participants_count = 10
 
     expected_result = {
         'items': [],
-        'notes': ["No material consumption data available"]
+        'notes': [
+            "Необходимо уточнить количество материалов, "
+            "так как данные отсутствуют в программе"
+        ]
     }
 
     actual_result = calculate_materials(program, participants_count)
@@ -88,19 +97,25 @@ def test_calculate_materials_missing_data(program: dict) -> None:
 
 
 @pytest.mark.parametrize(
-        "participants_count, expected_quantity, expected_notes",
-        [
-            (19, 47.5, []),
-            (20, 50.0, []),
-            (21, 52.5, ["Divide participants into smaller groups"]),
-            (25, 62.5, ["Divide participants into smaller groups"])
-        ]
-    )
+    "participants_count, expected_quantity, expected_notes",
+    [
+        (19, 47.5, []),
+        (20, 50.0, []),
+        (21, 52.5, [
+            "Разделить группу на несколько подгрупп, так как количество участников "
+            "превышает максимально допустимое"
+        ]),
+        (25, 62.5, [
+            "Разделить группу на несколько подгрупп, так как количество участников "
+            "превышает максимально допустимое"
+        ])
+    ]
+)
 def test_calculate_materials_group_size(
     participants_count: int,
     expected_quantity: float,
     expected_notes: list[str]
-    ) -> None:
+) -> None:
     program = {
         'id': 'test_program',
         'materials_calc': [
@@ -119,6 +134,7 @@ def test_calculate_materials_group_size(
     }
 
     actual_result = calculate_materials(program, participants_count)
+
     assert actual_result == expected_result
 
 
@@ -132,8 +148,12 @@ def test_calculate_materials_multiple_notes() -> None:
 
     expected_result = {
         'items': [],
-        'notes': ["Divide participants into smaller groups",
-                  "No material consumption data available",],
+        'notes': [
+            "Разделить группу на несколько подгрупп, так как количество участников "
+            "превышает максимально допустимое",
+            "Необходимо уточнить количество материалов, так как данные отсутствуют "
+            "в программе",
+        ],
     }
 
     actual_result = calculate_materials(program, participants_count)
@@ -164,7 +184,7 @@ def test_calculate_materials_name_correction() -> None:
              'quantity_per_person': 1.0,
              'total_quantity': 10.0,
              'unit': 'kg'},
-             
+
             {'name': 'Кора елы',
              'quantity_per_person': 1.0,
              'total_quantity': 10.0,
@@ -176,5 +196,6 @@ def test_calculate_materials_name_correction() -> None:
     actual_result = calculate_materials(program, participants_count)
 
     assert actual_result == expected_result
-    # Ensure original name is unchanged
+
+    # Проверяем, что исходное название материала не изменилось
     assert name == program['materials_calc'][0].get('name')

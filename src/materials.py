@@ -3,14 +3,16 @@ from src.config import MAX_GROUP_SIZE, ROUNDING_PRECISION, NAME_CORRECTIONS
 
 def calculate_materials(program: dict, participants_count: int) -> dict:
     """
-    Calculate total quantity of materials for program and generate notes
+    Высчитывает необходимое количество материалов для
+    образовательной программы на основе количества участников.
 
     Args:
-        program: Dictionary containing educational program data
-        participants_count: Number of participants
-    
+        program: словарь, представляющий образовательную программу, содержащий ключ 'materials_calc',
+                 который является списком словарей с информацией о материалах.
+        participants_count: число участников, для которых необходимо рассчитать материалы.
+
     Returns:
-        dict with format:
+        Словарь формата:
             {'items': [{
                 'name': ...,
                 'quantity_per_person': ...,
@@ -21,34 +23,43 @@ def calculate_materials(program: dict, participants_count: int) -> dict:
             }
 
     Raises:
-        ValueError: If the number of participants is less than or equal to zero.
+        ValueError: если число участников меньше или равно нулю.
     """
     if participants_count <= 0:
         raise ValueError("Participants count must be greater than zero")
 
-    materials_calc = program.get('materials_calc')
+    materials_calc = program.get("materials_calc")
     items = []
     notes = []
 
     if participants_count > MAX_GROUP_SIZE:
-        notes.append("Divide participants into smaller groups")
+        notes.append(
+            "Разделить группу на несколько подгрупп,"
+            " так как количество участников превышает максимально допустимое"
+        )
     if not materials_calc:
-        notes.append("No material consumption data available")
+        notes.append(
+            "Необходимо уточнить количество материалов,"
+            " так как данные отсутствуют в программе"
+        )
     else:
         for material in materials_calc:
-            name = material['name']
+            name = material["name"]
             name = NAME_CORRECTIONS.get(name, name)
-            quantity_per_person = material['per_person']
-            total_quantity = round(quantity_per_person * participants_count,
-                                   ROUNDING_PRECISION)
-            unit = material['unit']
+            quantity_per_person = material["per_person"]
+            total_quantity = round(
+                quantity_per_person * participants_count, ROUNDING_PRECISION
+            )
+            unit = material["unit"]
 
-            items.append({
-                "name": name,
-                "quantity_per_person": quantity_per_person,
-                "total_quantity": total_quantity,
-                "unit": unit,
-            })
+            items.append(
+                {
+                    "name": name,
+                    "quantity_per_person": quantity_per_person,
+                    "total_quantity": total_quantity,
+                    "unit": unit,
+                }
+            )
 
     result = {
         "items": items,
